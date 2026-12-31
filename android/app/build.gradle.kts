@@ -59,7 +59,19 @@ flutter {
     source = "../.."
 }
 
+// dependencies {
+//     implementation("com.google.ads.mediation:unity:4.18.0.0")
+//     implementation("com.unity3d.ads:unity-ads:4.18.0")
+// }
 dependencies {
-    implementation("com.google.ads.mediation:unity:4.18.0.0")
-    implementation("com.unity3d.ads:unity-ads:4.18.0")
+    implementation("com.unity3d.ads-mediation:facebook-adapter:5.1.0")
+    implementation("com.facebook.android:audience-network-sdk:6.21.0")
+    implementation("com.facebook.infer.annotation:infer-annotation:0.18.0")
+
+    implementation("com.unity3d.ads-mediation:unityads-adapter:5.5.0")
+    implementation("com.unity3d.ads:unity-ads:4.16.6")
+    implementation("com.unity3d.ads-mediation:admob-adapter:5.19.0")
+
+    implementation("com.google.android.gms:play-services-ads-identifier:18.2.0")
+    implementation("com.google.android.gms:play-services-appset:16.1.0")
 }

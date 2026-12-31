@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mezgebe_sibhat/core/locale_controller.dart';
+import 'package:mezgebe_sibhat/core/navigator_key.dart';
 import 'package:mezgebe_sibhat/dependency_injection.dart';
 import 'package:mezgebe_sibhat/features/Service/adService.dart';
-import 'package:mezgebe_sibhat/features/Service/app_lifecycle_reactor.dart';
 import 'package:mezgebe_sibhat/features/songs/presentation/bloc/song_bloc.dart';
 import 'package:mezgebe_sibhat/l10n/app_localizations.dart';
 import 'package:mezgebe_sibhat/start_up_page.dart';
@@ -24,9 +24,9 @@ void main() async {
   runApp(const MyApp());
 
   // Consent form + AdMob init after the first UI frame.
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    AdService().init();
-  });
+  // WidgetsBinding.instance.addPostFrameCallback((_) {
+  //   AdService().init();
+  // });
 }
 
 class MyApp extends StatefulWidget {
@@ -37,18 +37,13 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  late final AppLifecycleReactor _appLifecycleReactor;
-
   @override
   void initState() {
     super.initState();
-    _appLifecycleReactor = AppLifecycleReactor();
-    _appLifecycleReactor.start();
   }
 
   @override
   void dispose() {
-    _appLifecycleReactor.stop();
     super.dispose();
   }
 
@@ -70,6 +65,7 @@ class _MyAppState extends State<MyApp> {
             valueListenable: LocaleController.instance.locale,
             builder: (context, locale, _) {
               return MaterialApp(
+                navigatorKey: navigatorKey,
                 debugShowCheckedModeBanner: false,
                 onGenerateTitle: (ctx) => AppLocalizations.of(ctx)!.appTitle,
                 theme: AppThemes.lightTheme,

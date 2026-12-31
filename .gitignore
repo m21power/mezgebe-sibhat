@@ -51,3 +51,6 @@ json_to_sqlite.py
 build_encrypted_db.py
 
 merged_songs.json
+make_feature_graphic.py
+feature_graphic_dark.png
+feature_graphic_light.png

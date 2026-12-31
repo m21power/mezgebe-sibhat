@@ -106,4 +106,47 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get dedication =>
       'ይህ መተግበሪያ የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያንን ቅዱስ ትምህርቶች ለመማር ለሚሹ ሁሉ የተሰጠ ነው።\n\nክብር ሁሉ ለልዑል እግዚአብሔር ይሁን።\n\nእነዚህን ትምህርቶች ጠብቀው ላቆዩ ሁሉ ልዩ ምስጋና።\n\n© 2026 መዝገበ ስብሐት';
+
+  @override
+  String get adFreeTitle => 'መተግበሪያውን ያለ ማስታወቂያ ይጠቀሙ';
+
+  @override
+  String get adFreeActiveTitle => 'ከማስታወቂያ ነጻ የቀረ ጊዜ';
+
+  @override
+  String get adFreeSubtitle => 'አንድ አጭር ማስታወቂያ ይመልከቱና ለ1 ሰዓት ያለ ማስታወቂያ ይጠቀሙ';
+
+  @override
+  String get adFreeWatch => 'ማስታወቂያ ይመልከቱ';
+
+  @override
+  String get adFreeMore => '+1 ሰዓት';
+
+  @override
+  String get adFreeMax => 'ከፍተኛ';
+
+  @override
+  String get adFreeLoading => 'በመጫን ላይ…';
+
+  @override
+  String get adFreeNotReady => 'ማስታወቂያው ገና አልተዘጋጀም። እባክዎ ትንሽ ቆይተው ይሞክሩ።';
+
+  @override
+  String get dailyLimitTitle => 'የዕለታዊ ነጻ የማውረድ ገደብ ላይ ደርሰዋል';
+
+  @override
+  String get dailyLimitBody => '2 ተጨማሪ ለማውረድ አጭር ቪዲዮ ይመልከቱ።';
+
+  @override
+  String get watchVideoForDownloads => 'ቪዲዮ ይመልከቱ (+2 ኦዲዮ)';
+
+  @override
+  String get notNow => 'አሁን አይደለም';
+
+  @override
+  String get bonusUnlocked => '+2 ተጨማሪ ኦዲዮዎችን ማውረድ ይችላሉ';
+
+  @override
+  String get adNotReady =>
+      'ቪዲዮው አሁን ዝግጁ አይደለም። እባክዎ ከጥቂት ደቂቃዎች በኋላ እንደገና ይሞክሩ።';
 }

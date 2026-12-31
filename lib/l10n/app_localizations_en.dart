@@ -120,4 +120,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dedication =>
       'This application is dedicated to every soul who desires to learn the sacred teachings of the Ethiopian Orthodox Tewahedo Church.\n\nAll glory belongs to God Almighty.\n\nSpecial thanks to all who preserved these teachings.\n\n© 2026 Mezgebe Sibhat';
+
+  @override
+  String get adFreeTitle => 'Use the app without ads';
+
+  @override
+  String get adFreeActiveTitle => 'Ad-free time left';
+
+  @override
+  String get adFreeSubtitle => 'Watch one short ad for 1 hour ad-free';
+
+  @override
+  String get adFreeWatch => 'Watch ad';
+
+  @override
+  String get adFreeMore => '+1 hour';
+
+  @override
+  String get adFreeMax => 'Max';
+
+  @override
+  String get adFreeLoading => 'Loading…';
+
+  @override
+  String get adFreeNotReady =>
+      'Ad is not ready yet. Please try again in a moment.';
+
+  @override
+  String get dailyLimitTitle => 'Daily download limit reached';
+
+  @override
+  String get dailyLimitBody =>
+      'You\'ve used your 5 free downloads today. Watch a short video to get 2 more.';
+
+  @override
+  String get watchVideoForDownloads => 'Watch video (+2 downloads)';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get bonusUnlocked => '+2 downloads unlocked';
+
+  @override
+  String get adNotReady =>
+      'Video isn\'t ready yet. Please try again in a moment.';
 }

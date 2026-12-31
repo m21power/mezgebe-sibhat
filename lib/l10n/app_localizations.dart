@@ -283,6 +283,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This application is dedicated to every soul who desires to learn the sacred teachings of the Ethiopian Orthodox Tewahedo Church.\n\nAll glory belongs to God Almighty.\n\nSpecial thanks to all who preserved these teachings.\n\n© 2026 Mezgebe Sibhat'**
   String get dedication;
+
+  /// No description provided for @adFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app without ads'**
+  String get adFreeTitle;
+
+  /// No description provided for @adFreeActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-free time left'**
+  String get adFreeActiveTitle;
+
+  /// No description provided for @adFreeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch one short ad for 1 hour ad-free'**
+  String get adFreeSubtitle;
+
+  /// No description provided for @adFreeWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch ad'**
+  String get adFreeWatch;
+
+  /// No description provided for @adFreeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 hour'**
+  String get adFreeMore;
+
+  /// No description provided for @adFreeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get adFreeMax;
+
+  /// No description provided for @adFreeLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get adFreeLoading;
+
+  /// No description provided for @adFreeNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad is not ready yet. Please try again in a moment.'**
+  String get adFreeNotReady;
+
+  /// No description provided for @dailyLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily download limit reached'**
+  String get dailyLimitTitle;
+
+  /// No description provided for @dailyLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used your 5 free downloads today. Watch a short video to get 2 more.'**
+  String get dailyLimitBody;
+
+  /// No description provided for @watchVideoForDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video (+2 downloads)'**
+  String get watchVideoForDownloads;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @bonusUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'+2 downloads unlocked'**
+  String get bonusUnlocked;
+
+  /// No description provided for @adNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Video isn\'t ready yet. Please try again in a moment.'**
+  String get adNotReady;
 }
 
 class _AppLocalizationsDelegate

@@ -10,7 +10,7 @@ class LocaleController {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    locale.value = Locale(prefs.getString('lang') ?? 'en');
+    locale.value = Locale(prefs.getString('lang') ?? 'am');
   }
 
   Future<void> set(String code) async {

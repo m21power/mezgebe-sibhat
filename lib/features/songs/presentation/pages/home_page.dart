@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:mezgebe_sibhat/features/Service/adService.dart';
+import 'package:mezgebe_sibhat/features/Service/app_update_service.dart';
+import 'package:mezgebe_sibhat/features/Service/banner_ad_widget.dart';
 import 'package:mezgebe_sibhat/features/songs/data/local/song_model.dart';
 import 'package:mezgebe_sibhat/features/songs/presentation/bloc/song_bloc.dart';
 import 'package:mezgebe_sibhat/features/songs/presentation/pages/about_page.dart';
@@ -13,6 +14,7 @@ import 'package:mezgebe_sibhat/features/songs/presentation/pages/song_player_pag
 import 'package:mezgebe_sibhat/core/display_name.dart';
 import 'package:mezgebe_sibhat/core/locale_controller.dart';
 import 'package:mezgebe_sibhat/l10n/app_localizations.dart';
+import 'package:mezgebe_sibhat/features/Service/ad_free_card.dart';
 
 // ---------------------------------------------------------------------
 // Small design helpers
@@ -53,54 +55,17 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  void _checkForUpdate() async {
-    try {
-      final updateInfo = await InAppUpdate.checkForUpdate();
-      if (updateInfo.updateAvailability == UpdateAvailability.updateAvailable &&
-          updateInfo.flexibleUpdateAllowed) {
-        await InAppUpdate.startFlexibleUpdate();
-        if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.updateDownloaded),
-              action: SnackBarAction(
-                label: l10n.restart,
-                onPressed: () => InAppUpdate.completeFlexibleUpdate(),
-              ),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('Update check failed: $e');
-    }
-  }
-
-  BannerAd? _bannerAd;
-  bool _isAdLoaded = false;
   @override
   void initState() {
     super.initState();
-    _checkForUpdate();
-
-    // Wait for the first frame to render before touching the ad SDK — that's
-    AdService().adsReady.addListener(_loadBanner);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadBanner());
-  }
-
-  void _loadBanner() {
-    if (_bannerAd != null || !AdService().adsReady.value) return;
-    _bannerAd = AdService().createBanner((ad) {
-      if (mounted) setState(() => _isAdLoaded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AdService().init();
+      AppUpdateService.check(context);
     });
   }
 
   @override
   void dispose() {
-    AdService().adsReady.removeListener(_loadBanner);
-    _bannerAd?.dispose();
     super.dispose();
   }
 
@@ -158,6 +123,7 @@ class _HomePageState extends State<HomePage> {
               CustomScrollView(
                 slivers: [
                   _buildHeader(theme, isDarkMode, songs.length),
+                  const SliverToBoxAdapter(child: AdFreeCard()),
 
                   // Section label
                   SliverToBoxAdapter(
@@ -212,27 +178,25 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
-          bottomNavigationBar: (_isAdLoaded && _bannerAd != null)
-              ? SafeArea(
-                  child: Container(
-                    width: double.infinity,
-                    height: _bannerAd!.size.height.toDouble(),
-                    decoration: BoxDecoration(
-                      color: isDarkMode
-                          ? const Color(0xFF161B33)
-                          : const Color(0xFFF0F2F8),
-                      border: Border(
-                        top: BorderSide(
-                          color: isDarkMode ? Colors.white10 : Colors.black12,
-                          width: 0.5,
-                        ),
-                      ),
+          bottomNavigationBar: ValueListenableBuilder<Duration>(
+            valueListenable: AdService().adFreeRemaining,
+            builder: (context, left, _) {
+              if (left > Duration.zero) return const SizedBox.shrink();
+              return BannerAdWidget(
+                decoration: BoxDecoration(
+                  color: isDarkMode
+                      ? const Color(0xFF161B33)
+                      : const Color(0xFFF0F2F8),
+                  border: Border(
+                    top: BorderSide(
+                      color: isDarkMode ? Colors.white10 : Colors.black12,
+                      width: 0.5,
                     ),
-                    alignment: Alignment.center,
-                    child: AdWidget(ad: _bannerAd!),
                   ),
-                )
-              : const SizedBox.shrink(),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

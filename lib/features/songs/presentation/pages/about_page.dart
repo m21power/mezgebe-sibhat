@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mezgebe_sibhat/features/Service/banner_ad_widget.dart';
 import 'package:mezgebe_sibhat/features/Service/privacy_setting_tile.dart';
 import 'package:mezgebe_sibhat/features/songs/presentation/bloc/song_bloc.dart';
 import 'package:mezgebe_sibhat/features/songs/presentation/pages/donation_card.dart';
@@ -24,15 +24,12 @@ class _AboutPageState extends State<AboutPage> {
   File? _selectedImage;
   String appVersion = '';
 
-  BannerAd? _bannerAd;
   bool _isAdLoaded = false;
 
   @override
   void initState() {
     super.initState();
-    _initPackageInfo();
-    AdService().adsReady.addListener(_loadBanner);
-    _loadBanner();
+
     // Rebuild UI as the user types
     _feedbackController.addListener(() {
       if (mounted) setState(() {});
@@ -44,18 +41,8 @@ class _AboutPageState extends State<AboutPage> {
     setState(() => appVersion = info.version);
   }
 
-  void _loadBanner() {
-    if (_bannerAd != null || !AdService().adsReady.value) return;
-    _bannerAd = AdService().createBanner((ad) {
-      if (mounted) setState(() => _isAdLoaded = true);
-    });
-  }
-
   @override
   void dispose() {
-    AdService().adsReady.removeListener(_loadBanner);
-    _feedbackController.dispose();
-    _bannerAd?.dispose();
     super.dispose();
   }
 
@@ -201,31 +188,11 @@ class _AboutPageState extends State<AboutPage> {
             },
           ),
         ),
-        bottomNavigationBar: (_isAdLoaded && _bannerAd != null)
-            ? SafeArea(
-                // 1. Prevents clipping by system buttons/notches
-                child: Container(
-                  // 2. Use double.infinity to ensure it doesn't crop horizontally
-                  width: double.infinity,
-                  // 3. Force the exact height AdMob expects for 'AdSize.banner'
-                  height: _bannerAd!.size.height.toDouble(),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF161B33)
-                        : const Color(0xFFF0F2F8),
-                    // 4. Subtle border to separate it from the content
-                    border: Border(
-                      top: BorderSide(
-                        color: isDark ? Colors.white10 : Colors.black12,
-                        width: 0.5,
-                      ),
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: AdWidget(ad: _bannerAd!),
-                ),
-              )
-            : const SizedBox.shrink(),
+        bottomNavigationBar: BannerAdWidget(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF16213E) : Colors.white,
+          ),
+        ),
       ),
     );
   }

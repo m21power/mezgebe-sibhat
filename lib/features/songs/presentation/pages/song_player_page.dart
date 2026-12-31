@@ -5,8 +5,8 @@ import 'dart:ui'; // Required for BackdropFilter
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:mezgebe_sibhat/features/Service/banner_ad_widget.dart';
 import 'package:mezgebe_sibhat/features/songs/data/local/song_model.dart';
 import 'package:mezgebe_sibhat/features/songs/presentation/bloc/song_bloc.dart';
 import 'package:mezgebe_sibhat/features/songs/presentation/widgets/pick_image.dart';
@@ -226,83 +226,12 @@ class _SongPlayerPageState extends State<SongPlayerPage>
         }
       });
     });
-    AdService().adsReady.addListener(_onAdsReady);
-    _loadBanner();
-    AdService().loadInterstitial();
   }
 
-  void _loadBanner() {
-    if (_bannerAd != null || !AdService().adsReady.value) return;
-    _bannerAd = AdService().createBanner((ad) {
-      if (mounted) setState(() => _isAdLoaded = true);
-    });
-  }
-
-  void _onAdsReady() {
-    _loadBanner();
-    if (mounted) setState(() {}); // lets native ad slots request their ads
-  }
-
-  // --- Native ad insertion helpers ---
-  static const int _adInterval = 15;
-
-  bool _isAdSlot(int listIndex) =>
-      listIndex != 0 && (listIndex + 1) % (_adInterval + 1) == 0;
-
-  int _itemCountWithAds(int songCount) {
-    if (songCount <= _adInterval) return songCount;
-    final adCount = songCount ~/ _adInterval;
-    return songCount + adCount;
-  }
-
-  int _songIndexForListIndex(int listIndex) {
-    final adsBefore = (listIndex + 1) ~/ (_adInterval + 1);
-    return listIndex - adsBefore;
-  }
-
-  final Map<int, NativeAd> _nativeAds = {};
-  final Set<int> _failedAdSlots = {};
-  final Set<int> _requestedAdSlots = {};
-
-  Widget _buildNativeAdTile(int listIndex) {
-    if (_failedAdSlots.contains(listIndex)) {
-      return const SizedBox.shrink();
-    }
-
-    if (!_nativeAds.containsKey(listIndex)) {
-      // Wait for consent, and never request the same slot twice.
-      if (!AdService().adsReady.value ||
-          _requestedAdSlots.contains(listIndex)) {
-        return const SizedBox.shrink();
-      }
-      _requestedAdSlots.add(listIndex);
-
-      AdService().createNativeAd(
-        onLoaded: (nativeAd) {
-          if (!mounted) {
-            nativeAd.dispose();
-            return;
-          }
-          setState(() => _nativeAds[listIndex] = nativeAd);
-        },
-        onFailed: (_) {
-          if (mounted) setState(() => _failedAdSlots.add(listIndex));
-        },
-      );
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      height: 120,
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-      child: AdWidget(ad: _nativeAds[listIndex]!),
-    );
-  }
+  // --- Native ad insrtion helpers ---
 
   @override
   void dispose() {
-    AdService().adsReady.removeListener(_onAdsReady);
-    _bannerAd?.dispose();
     _pageController.dispose();
     _playerStateSub.cancel();
     _positionSub.cancel();
@@ -313,10 +242,60 @@ class _SongPlayerPageState extends State<SongPlayerPage>
     for (final c in _zoomControllers.values) {
       c.dispose();
     }
-    for (final ad in _nativeAds.values) {
-      ad.dispose();
-    }
+
     super.dispose();
+  }
+
+  Future<void> _showDownloadLimitDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+    bool busy = false;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(l10n.dailyLimitTitle),
+          content: Text(l10n.dailyLimitBody),
+          actions: [
+            TextButton(
+              onPressed: busy ? null : () => Navigator.pop(dialogCtx),
+              child: Text(l10n.notNow),
+            ),
+            FilledButton.icon(
+              icon: busy
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.play_circle_fill_rounded),
+              label: Text(l10n.watchVideoForDownloads),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      setD(() => busy = true);
+                      final earned = await AdService().watchAdForDownloads();
+                      if (!dialogCtx.mounted) return;
+                      if (earned) {
+                        Navigator.pop(dialogCtx);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.bonusUnlocked)),
+                          );
+                        }
+                      } else {
+                        setD(() => busy = false);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.adNotReady)),
+                        );
+                      }
+                    },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> togglePlayPause() async {
@@ -404,8 +383,7 @@ class _SongPlayerPageState extends State<SongPlayerPage>
   }
 
   final selectedImage = {};
-  BannerAd? _bannerAd;
-  bool _isAdLoaded = false;
+
   bool isAudioDownloading = false;
 
   @override
@@ -510,6 +488,7 @@ class _SongPlayerPageState extends State<SongPlayerPage>
           },
           listener: (context, songState) async {
             if (songState is AudioDownloadSuccessfully) {
+              AdService().consumeDownload();
               setState(() => songModel = _naturallySorted(songState.songModel));
 
               final downloadedChild = songModel!.children[currentIndex];
@@ -520,45 +499,6 @@ class _SongPlayerPageState extends State<SongPlayerPage>
                 await _audioPlayer.setFilePath(localUrl, tag: localUrl);
                 await _audioPlayer.setSpeed(playbackSpeed);
                 await _audioPlayer.play();
-              }
-
-              final adService = AdService();
-              adService.incrementDownloadCount();
-
-              debugPrint("Download Count: ${adService.downloadCounter}");
-
-              if (adService.downloadCounter >= 3) {
-                if (adService.interstitialAd != null) {
-                  _audioPlayer.pause();
-
-                  adService
-                      .interstitialAd!
-                      .fullScreenContentCallback = FullScreenContentCallback(
-                    onAdDismissedFullScreenContent: (ad) async {
-                      ad.dispose();
-                      adService.loadInterstitial();
-                      await Future.delayed(const Duration(milliseconds: 400));
-                      if (mounted) {
-                        await _audioPlayer.play();
-                      }
-                    },
-                    onAdFailedToShowFullScreenContent: (ad, error) async {
-                      ad.dispose();
-                      adService.loadInterstitial();
-                      await Future.delayed(const Duration(milliseconds: 400));
-                      if (mounted) {
-                        await _audioPlayer.play();
-                      }
-                    },
-                  );
-
-                  adService.interstitialAd!.show();
-                  adService.clearInterstitial();
-                  adService.resetDownloadCount();
-                } else {
-                  adService.resetDownloadCount();
-                  adService.loadInterstitial();
-                }
               }
             }
           },
@@ -725,16 +665,10 @@ class _SongPlayerPageState extends State<SongPlayerPage>
                                 top: 12,
                                 bottom: 12,
                               ),
-                              itemCount: _itemCountWithAds(
-                                songModel!.children.length,
-                              ),
+                              itemCount: songModel!.children.length,
                               itemBuilder: (context, index) {
-                                if (_isAdSlot(index)) {
-                                  return _buildNativeAdTile(index);
-                                }
-                                final songIndex = _songIndexForListIndex(index);
-                                final song = songModel!.children[songIndex];
-                                final isSelected = songIndex == currentIndex;
+                                final song = songModel!.children[index];
+                                final isSelected = index == currentIndex;
                                 return _buildListTile(song, isSelected, theme);
                               },
                             ),
@@ -748,17 +682,25 @@ class _SongPlayerPageState extends State<SongPlayerPage>
             );
           },
         ),
-        bottomNavigationBar: (_isAdLoaded && _bannerAd != null)
-            ? SafeArea(
-                child: Container(
-                  width: double.infinity,
-                  height: _bannerAd!.size.height.toDouble(),
-                  color: isDark ? const Color(0xFF16213E) : Colors.white,
-                  alignment: Alignment.center,
-                  child: AdWidget(ad: _bannerAd!),
+        bottomNavigationBar: ValueListenableBuilder<Duration>(
+          valueListenable: AdService().adFreeRemaining,
+          builder: (context, left, _) {
+            if (left > Duration.zero) return const SizedBox.shrink();
+            return BannerAdWidget(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF161B33)
+                    : const Color(0xFFF0F2F8),
+                border: Border(
+                  top: BorderSide(
+                    color: isDark ? Colors.white10 : Colors.black12,
+                    width: 0.5,
+                  ),
                 ),
-              )
-            : const SizedBox.shrink(),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -819,6 +761,8 @@ class _SongPlayerPageState extends State<SongPlayerPage>
             } else {
               if (!songState.connectionEnabled) {
                 _showNoInternetSnackBar(context);
+              } else if (!AdService().canDownload) {
+                _showDownloadLimitDialog();
               } else {
                 setState(() => isLoading = true);
                 context.read<SongBloc>().add(

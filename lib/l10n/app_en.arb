@@ -32,5 +32,19 @@
   "changeScreenshot": "Change Screenshot",
   "noInternet": "No internet connection",
   "feedbackSent": "Feedback sent!",
-  "dedication": "This application is dedicated to every soul who desires to learn the sacred teachings of the Ethiopian Orthodox Tewahedo Church.\n\nAll glory belongs to God Almighty.\n\nSpecial thanks to all who preserved these teachings.\n\n© 2026 Mezgebe Sibhat"
+  "dedication": "This application is dedicated to every soul who desires to learn the sacred teachings of the Ethiopian Orthodox Tewahedo Church.\n\nAll glory belongs to God Almighty.\n\nSpecial thanks to all who preserved these teachings.\n\n© 2026 Mezgebe Sibhat",
+  "adFreeTitle": "Use the app without ads",
+  "adFreeActiveTitle": "Ad-free time left",
+  "adFreeSubtitle": "Watch one short ad for 1 hour ad-free",
+  "adFreeWatch": "Watch ad",
+  "adFreeMore": "+1 hour",
+  "adFreeMax": "Max",
+  "adFreeLoading": "Loading…",
+  "adFreeNotReady": "Ad is not ready yet. Please try again in a moment.",
+  "dailyLimitTitle": "Daily download limit reached",
+  "dailyLimitBody": "You've used your 5 free downloads today. Watch a short video to get 2 more.",
+  "watchVideoForDownloads": "Watch video (+2 downloads)",
+  "notNow": "Not now",
+  "bonusUnlocked": "+2 downloads unlocked",
+  "adNotReady": "Video isn't ready yet. Please try again in a moment."
 }
